@@ -1,0 +1,527 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // --- Validation Helpers ---
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['userId', 'displayName', 'createdAt']) &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 100 &&
+        data.createdAt is number &&
+        (
+          !('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 1000)
+        ) &&
+        (
+          !('bio' in data) || (data.bio is string && data.bio.size() <= 500)
+        ) &&
+        (
+          !('expertise' in data) || (data.expertise in ['Frontend Developer', 'Backend Developer', 'UI/UX Designer', "Project Manager", 'Other'])
+        ) &&
+        (
+          !('skills' in data) || (data.skills is list && data.skills.size() <= 20 && (data.skills.size() == 0 || data.skills[0] is string))
+        ) &&
+        (
+          !('currentReadingPlanId' in data) || (data.currentReadingPlanId is string && data.currentReadingPlanId.size() <= 100)
+        ) &&
+        (
+          !('readingPlanStartDate' in data) || (data.readingPlanStartDate is number)
+        ) &&
+        (
+          !('lastReadingCompletedDate' in data) || (data.lastReadingCompletedDate is string && data.lastReadingCompletedDate.size() <= 20)
+        ) &&
+        (
+          !('readingPlanDay' in data) || (data.readingPlanDay is number)
+        );
+    }
+
+    function isValidPrivateUserInfo(data) {
+      return data.keys().hasAll(['email', 'emailVerified']) &&
+        data.email is string && data.email.size() <= 200 &&
+        data.emailVerified is bool;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['name', 'description', 'ownerId', 'status', 'focus', 'createdAt', 'updatedAt']) &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+        data.description is string && data.description.size() <= 5000 &&
+        data.ownerId is string && data.ownerId == request.auth.uid &&
+        data.status in ['idea', 'prototyping', 'development', 'completed'] &&
+        data.focus in ['wellbeing', 'environment', 'other'] &&
+        data.createdAt is number &&
+        data.updatedAt is number &&
+        (
+          !('googleArchitecture' in data) || (
+            data.googleArchitecture.keys().hasAll(['database', 'auth', 'ai', 'hosting']) &&
+            data.googleArchitecture.database is string &&
+            data.googleArchitecture.auth is string &&
+            data.googleArchitecture.ai is string &&
+            data.googleArchitecture.hosting is string
+          )
+        ) &&
+        (
+          !('assignedDevelopers' in data) || (data.assignedDevelopers is list)
+        );
+    }
+
+    function isValidProjectMember(data) {
+      return data.keys().hasAll(['userId', 'role', 'joinedAt']) &&
+        data.userId is string &&
+        data.role in ['admin', 'editor', 'viewer'] &&
+        data.joinedAt is number;
+    }
+
+    function isValidProjectActivity(data) {
+      return data.keys().hasAll(['projectId', 'type', 'message', 'userId', 'createdAt']) &&
+        data.projectId is string && data.projectId.size() <= 128 &&
+        data.type in ['status_change', 'member_added', 'member_declined', 'update'] &&
+        data.message is string && data.message.size() > 0 && data.message.size() <= 1000 &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.createdAt is number;
+    }
+
+    function isValidProjectMilestone(data) {
+      return data.keys().hasAll(['title', 'completed', 'createdAt']) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 100 &&
+        data.completed is bool &&
+        data.createdAt is number;
+    }
+
+    function isValidProjectDiscussion(data) {
+      return data.keys().hasAll(['projectId', 'authorId', 'content', 'createdAt']) &&
+        data.projectId is string && data.projectId.size() <= 128 &&
+        data.authorId is string && data.authorId == request.auth.uid &&
+        data.content is string && data.content.size() > 0 && data.content.size() <= 3000 &&
+        data.createdAt is number;
+    }
+
+    function isValidPost(data) {
+      return data.keys().hasAll(['authorId', 'content', 'createdAt', 'likesCount']) &&
+        data.authorId is string && data.authorId == request.auth.uid &&
+        data.content is string && data.content.size() > 0 && data.content.size() <= 5000 &&
+        data.createdAt is number &&
+        data.likesCount is number &&
+        (
+          !('type' in data) || (data.type in ['social', 'proposal'])
+        ) &&
+        (
+          !('proposalData' in data) || (
+             data.proposalData.keys().hasAll(['problem', 'solution']) &&
+             data.proposalData.problem is string &&
+             data.proposalData.solution is string
+          )
+        ) &&
+        (
+          !('interestCount' in data) || (data.interestCount is number)
+        ) &&
+        (
+          !('projectId' in data) || (data.projectId is string && data.projectId.size() <= 128)
+        ) &&
+        (
+          !('quotedPostId' in data) || (data.quotedPostId is string && data.quotedPostId.size() <= 128)
+        ) &&
+        (
+          !('replyToPostId' in data) || (data.replyToPostId is string && data.replyToPostId.size() <= 128)
+        ) &&
+        (
+          !('repostsCount' in data) || (data.repostsCount is number)
+        ) &&
+        (
+          !('repliesCount' in data) || (data.repliesCount is number)
+        ) &&
+        (
+          !('viewsCount' in data) || (data.viewsCount is number)
+        );
+    }
+
+    function isValidPostInterest(data) {
+      return data.keys().hasAll(['userId', 'email', 'createdAt']) &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.email is string &&
+        data.createdAt is number;
+    }
+
+    function isValidPostLike(data) {
+      return data.keys().hasAll(['userId', 'createdAt']) &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.createdAt is number;
+    }
+
+    function isValidPostRepost(data) {
+      return data.keys().hasAll(['userId', 'createdAt']) &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.createdAt is number;
+    }
+
+    function isValidPostBookmark(data) {
+      return data.keys().hasAll(['userId', 'createdAt']) &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.createdAt is number;
+    }
+
+    function isValidCollaborationRequest(data) {
+      return data.keys().hasAll(['userId', 'status', 'createdAt']) &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.status in ['pending', 'approved', 'declined'] &&
+        data.createdAt is number;
+    }
+
+    function isValidDataset(data) {
+      return data.keys().hasAll(['title', 'url', 'addedBy', 'createdAt']) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+        data.url is string && data.url.size() > 0 && data.url.size() <= 1000 &&
+        data.addedBy is string &&
+        data.createdAt is number &&
+        (
+          !('description' in data) || (data.description is string && data.description.size() <= 3000)
+        ) &&
+        (
+          !('projectId' in data) || (data.projectId is string && data.projectId.size() <= 128)
+        ) &&
+        (
+          !('isAiGenerated' in data) || (data.isAiGenerated is bool)
+        );
+    }
+
+    function isValidPaper(data) {
+      return data.keys().hasAll(['title', 'url', 'addedBy', 'createdAt']) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+        data.url is string && data.url.size() > 0 && data.url.size() <= 1000 &&
+        data.addedBy is string &&
+        data.createdAt is number &&
+        (
+          !('summary' in data) || (data.summary is string && data.summary.size() <= 3000)
+        ) &&
+        (
+          !('projectId' in data) || (data.projectId is string && data.projectId.size() <= 128)
+        ) &&
+        (
+          !('isAiGenerated' in data) || (data.isAiGenerated is bool)
+        );
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['userId', 'type', 'message', 'read', 'createdAt']) &&
+        data.userId is string &&
+        data.type in ['project_status_changed', 'new_discussion', 'collab_request_approved', 'collab_request_declined'] &&
+        data.message is string && data.message.size() > 0 && data.message.size() <= 1000 &&
+        data.read is bool &&
+        data.createdAt is number &&
+        (
+          !('link' in data) || (data.link is string && data.link.size() <= 500)
+        ) &&
+        (
+          !('projectId' in data) || (data.projectId is string && data.projectId.size() <= 128)
+        );
+    }
+
+    // --- Collections ---
+
+    match /users/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if resource.data.createdAt > 0;
+      
+      allow create: if isOwner(userId) && isValidId(userId) && 
+        isValidUser(incoming()) && incoming().keys().size() == incoming().keys().size();
+      
+      allow update: if isOwner(userId) && isValidId(userId) &&
+        isValidUser(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'bio', 'skills', 'expertise', 'currentReadingPlanId', 'readingPlanStartDate', 'lastReadingCompletedDate', 'readingPlanDay']);
+    }
+
+    match /users/{userId}/private/info {
+      allow get, list: if isOwner(userId) && isValidId(userId);
+      allow write: if false; // Only written via server/admin if needed, or if we allow users to write their own:
+    }
+
+    match /users/{userId}/bookmarks/{postId} {
+      allow get, list: if isOwner(userId) && isValidId(userId) && isValidId(postId);
+      allow create: if isOwner(userId) && isValidId(userId) && isValidId(postId) && isValidPostBookmark(incoming());
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(postId) && existing().userId == request.auth.uid;
+    }
+
+    match /projects/{projectId} {
+      allow read: if true;
+
+      allow create: if isSignedIn() && isValidId(projectId) &&
+        isValidProject(incoming());
+
+      allow update: if isSignedIn() && isValidId(projectId) &&
+        (
+          existing().ownerId == request.auth.uid || 
+          (exists(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)) && get(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)).data.role in ['admin', 'editor'])
+        ) &&
+        isValidProject(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'status', 'focus', 'updatedAt', 'googleArchitecture', 'assignedDevelopers']);
+
+      allow delete: if isSignedIn() && isValidId(projectId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /projects/{projectId}/members/{memberId} {
+      allow read: if true;
+
+      allow create: if isSignedIn() && isValidId(projectId) && isValidId(memberId) &&
+        (
+          get(/databases/$(database)/documents/projects/$(projectId)).data.ownerId == request.auth.uid ||
+          (exists(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)) && get(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)).data.role == 'admin')
+        ) &&
+        isValidProjectMember(incoming());
+        
+      allow update: if isSignedIn() && isValidId(projectId) && isValidId(memberId) &&
+        (
+          get(/databases/$(database)/documents/projects/$(projectId)).data.ownerId == request.auth.uid ||
+          (exists(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)) && get(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)).data.role == 'admin')
+        ) &&
+        isValidProjectMember(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().joinedAt == existing().joinedAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['role']);
+
+      allow delete: if isSignedIn() && isValidId(projectId) && isValidId(memberId) &&
+        (
+          get(/databases/$(database)/documents/projects/$(projectId)).data.ownerId == request.auth.uid ||
+          (exists(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)) && get(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)).data.role == 'admin') ||
+          request.auth.uid == memberId
+        );
+    }
+
+    match /projects/{projectId}/activity/{activityId} {
+      allow read: if true;
+
+      allow create: if isSignedIn() && isValidId(projectId) && isValidId(activityId) &&
+        (
+          get(/databases/$(database)/documents/projects/$(projectId)).data.ownerId == request.auth.uid ||
+          (exists(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)) && get(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)).data.role in ['admin', 'editor'])
+        ) &&
+        isValidProjectActivity(incoming());
+
+      allow delete: if isSignedIn() && isValidId(projectId) && isValidId(activityId) &&
+        (
+          get(/databases/$(database)/documents/projects/$(projectId)).data.ownerId == request.auth.uid ||
+          (exists(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)) && get(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)).data.role == 'admin') ||
+          existing().userId == request.auth.uid
+        );
+    }
+
+    match /projects/{projectId}/milestones/{milestoneId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidId(projectId) && isValidId(milestoneId) &&
+        (
+          get(/databases/$(database)/documents/projects/$(projectId)).data.ownerId == request.auth.uid ||
+          (exists(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)) && get(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)).data.role in ['admin', 'editor'])
+        ) &&
+        isValidProjectMilestone(incoming());
+      
+      allow update: if isSignedIn() && isValidId(projectId) && isValidId(milestoneId) &&
+        (
+          get(/databases/$(database)/documents/projects/$(projectId)).data.ownerId == request.auth.uid ||
+          (exists(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)) && get(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)).data.role in ['admin', 'editor'])
+        ) &&
+        isValidProjectMilestone(incoming()) &&
+        incoming().title == existing().title &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['completed']);
+        
+      allow delete: if isSignedIn() && isValidId(projectId) && isValidId(milestoneId) &&
+        (
+          get(/databases/$(database)/documents/projects/$(projectId)).data.ownerId == request.auth.uid ||
+          (exists(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)) && get(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)).data.role == 'admin')
+        );
+    }
+
+    match /projects/{projectId}/discussions/{discussionId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidId(projectId) && isValidId(discussionId) && isValidProjectDiscussion(incoming());
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(projectId) && isValidId(discussionId) && 
+        (
+          existing().authorId == request.auth.uid || 
+          get(/databases/$(database)/documents/projects/$(projectId)).data.ownerId == request.auth.uid ||
+          (exists(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)) && get(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)).data.role == 'admin')
+        );
+    }
+
+    match /projects/{projectId}/requests/{userId} {
+      allow get: if isValidId(projectId) && isValidId(userId);
+      allow list: if isSignedIn() && isValidId(projectId) && 
+        (
+          get(/databases/$(database)/documents/projects/$(projectId)).data.ownerId == request.auth.uid ||
+          (exists(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)) && get(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)).data.role == 'admin')
+        );
+      allow create: if isSignedIn() && isValidId(projectId) && isValidId(userId) && userId == request.auth.uid && isValidCollaborationRequest(incoming()) && incoming().status == 'pending';
+      allow delete: if isSignedIn() && isValidId(projectId) && isValidId(userId) && 
+        (
+          userId == request.auth.uid || 
+          get(/databases/$(database)/documents/projects/$(projectId)).data.ownerId == request.auth.uid ||
+          (exists(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)) && get(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)).data.role == 'admin')
+        );
+      allow update: if isSignedIn() && isValidId(projectId) && isValidId(userId) &&
+        (
+          get(/databases/$(database)/documents/projects/$(projectId)).data.ownerId == request.auth.uid ||
+          (exists(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)) && get(/databases/$(database)/documents/projects/$(projectId)/members/$(request.auth.uid)).data.role == 'admin')
+        ) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']) &&
+        incoming().status in ['approved', 'declined'] &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt;
+    }
+
+    match /posts/{postId} {
+      allow read: if true;
+
+      allow create: if isSignedIn() && isValidId(postId) &&
+        isValidPost(incoming()) &&
+        incoming().likesCount == 0 &&
+        (!('repostsCount' in incoming()) || incoming().repostsCount == 0) &&
+        (!('repliesCount' in incoming()) || incoming().repliesCount == 0) &&
+        (!('viewsCount' in incoming()) || incoming().viewsCount == 0);
+
+      allow update: if isSignedIn() && isValidId(postId) &&
+        (
+          (
+            existing().authorId == request.auth.uid && 
+            isValidPost(incoming()) &&
+            incoming().authorId == existing().authorId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().likesCount == existing().likesCount &&
+            incoming().get('quotedPostId', '') == existing().get('quotedPostId', '') &&
+            incoming().get('repostsCount', 0) == existing().get('repostsCount', 0) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['content', 'projectId', 'repliesCount', 'viewsCount', 'interestCount'])
+          )
+          ||
+          (
+            isValidPost(incoming()) &&
+            incoming().authorId == existing().authorId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().content == existing().content &&
+            incoming().get('repostsCount', 0) == existing().get('repostsCount', 0) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['likesCount']) &&
+            (
+              (incoming().likesCount == existing().likesCount + 1 && existsAfter(/databases/$(database)/documents/posts/$(postId)/likes/$(request.auth.uid))) ||
+              (incoming().likesCount == existing().likesCount - 1 && !existsAfter(/databases/$(database)/documents/posts/$(postId)/likes/$(request.auth.uid)))
+            )
+          )
+          ||
+          (
+            isValidPost(incoming()) &&
+            incoming().authorId == existing().authorId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().content == existing().content &&
+            incoming().likesCount == existing().likesCount &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['repostsCount']) &&
+            (
+              (incoming().repostsCount == existing().repostsCount + 1 && existsAfter(/databases/$(database)/documents/posts/$(postId)/reposts/$(request.auth.uid))) ||
+              (incoming().repostsCount == existing().repostsCount - 1 && !existsAfter(/databases/$(database)/documents/posts/$(postId)/reposts/$(request.auth.uid)))
+            )
+          )
+          ||
+          (
+             isValidPost(incoming()) &&
+             incoming().authorId == existing().authorId &&
+             incoming().createdAt == existing().createdAt &&
+             incoming().content == existing().content &&
+             incoming().likesCount == existing().likesCount &&
+             incoming().diff(existing()).affectedKeys().hasOnly(['interestCount']) &&
+             (
+               (incoming().interestCount == existing().interestCount + 1 && existsAfter(/databases/$(database)/documents/posts/$(postId)/interest/$(request.auth.uid))) ||
+               (incoming().interestCount == existing().interestCount - 1 && !existsAfter(/databases/$(database)/documents/posts/$(postId)/interest/$(request.auth.uid)))
+             )
+          )
+          ||
+          (
+            isValidPost(incoming()) &&
+            incoming().authorId == existing().authorId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().content == existing().content &&
+            incoming().likesCount == existing().likesCount &&
+            incoming().get('repostsCount', 0) == existing().get('repostsCount', 0) &&
+            incoming().get('repliesCount', 0) == existing().get('repliesCount', 0) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['viewsCount'])
+          )
+          ||
+          (
+            isValidPost(incoming()) &&
+            incoming().authorId == existing().authorId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().content == existing().content &&
+            incoming().likesCount == existing().likesCount &&
+            incoming().get('repostsCount', 0) == existing().get('repostsCount', 0) &&
+            incoming().get('viewsCount', 0) == existing().get('viewsCount', 0) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['repliesCount'])
+          )
+        );
+
+      allow delete: if isSignedIn() && isValidId(postId) && existing().authorId == request.auth.uid;
+    }
+
+    match /posts/{postId}/likes/{userId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidId(postId) && isValidId(userId) && userId == request.auth.uid && isValidPostLike(incoming());
+      allow delete: if isSignedIn() && isValidId(postId) && isValidId(userId) && existing().userId == request.auth.uid;
+    }
+
+    match /posts/{postId}/interest/{userId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidId(postId) && isValidId(userId) && userId == request.auth.uid && isValidPostInterest(incoming());
+      allow delete: if isSignedIn() && isValidId(postId) && isValidId(userId) && existing().userId == request.auth.uid;
+    }
+
+    match /posts/{postId}/reposts/{userId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidId(postId) && isValidId(userId) && userId == request.auth.uid && isValidPostRepost(incoming());
+      allow delete: if isSignedIn() && isValidId(postId) && isValidId(userId) && existing().userId == request.auth.uid;
+    }
+    match /users/{userId}/notifications/{notificationId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(notificationId);
+      allow list: if isOwner(userId) && isValidId(userId);
+      allow create: if isSignedIn() && isValidId(userId) && isValidId(notificationId) && isValidNotification(incoming()) && incoming().userId == userId;
+      allow update: if isOwner(userId) && isValidId(userId) && isValidId(notificationId) &&
+        isValidNotification(incoming()) && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(notificationId);
+    }
+
+    match /papers/{paperId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidId(paperId) && isValidPaper(incoming()) && incoming().addedBy == request.auth.uid;
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(paperId) && existing().addedBy == request.auth.uid;
+    }
+
+    match /datasets/{datasetId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidId(datasetId) && isValidDataset(incoming()) && incoming().addedBy == request.auth.uid;
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(datasetId) && existing().addedBy == request.auth.uid;
+    }
+  }
+}

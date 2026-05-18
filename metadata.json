@@ -1,0 +1,8 @@
+{
+  "name": "GraceCode Network",
+  "description": "A collaborative platform for Christian developers to build applications for human wellbeing and environmental protection using Google ecosystem tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

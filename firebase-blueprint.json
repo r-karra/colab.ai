@@ -1,0 +1,313 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Public profile for a developer.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Auth UID" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "bio": { "type": "string" },
+        "expertise": { "type": "string", "enum": ["Frontend Developer", "Backend Developer", "UI/UX Designer", "Project Manager", "Other"] },
+        "skills": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "createdAt": { "type": "number", "description": "Timestamp" },
+        "currentReadingPlanId": { "type": "string" },
+        "readingPlanStartDate": { "type": "number" },
+        "lastReadingCompletedDate": { "type": "string" },
+        "readingPlanDay": { "type": "number" }
+      },
+      "required": ["userId", "displayName", "createdAt"]
+    },
+    "PrivateUserInfo": {
+      "title": "PrivateUserInfo",
+      "description": "Private PII for a user.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "emailVerified": { "type": "boolean" }
+      },
+      "required": ["email", "emailVerified"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "A project focused on wellbeing or environment.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "ownerId": { "type": "string", "description": "The UID of the user who created the project." },
+        "status": { "type": "string", "enum": ["idea", "prototyping", "development", "completed"] },
+        "focus": { "type": "string", "enum": ["wellbeing", "environment", "other"] },
+        "googleArchitecture": {
+          "type": "object",
+          "properties": {
+            "database": { "type": "string", "default": "Firestore" },
+            "auth": { "type": "string", "default": "Firebase Auth" },
+            "ai": { "type": "string", "default": "Gemini API (AI Studio)" },
+            "hosting": { "type": "string", "default": "Firebase Hosting / Cloud Run" }
+          }
+        },
+        "assignedDevelopers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "userId": { "type": "string" },
+              "displayName": { "type": "string" },
+              "role": { "type": "string" },
+              "timeline": { "type": "string" },
+              "skills": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["name", "description", "ownerId", "status", "focus", "createdAt", "updatedAt"]
+    },
+    "ProjectMember": {
+      "title": "ProjectMember",
+      "description": "A member associated with a project.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The UID of the member." },
+        "role": { "type": "string", "enum": ["admin", "editor", "viewer"] },
+        "joinedAt": { "type": "number" }
+      },
+      "required": ["userId", "role", "joinedAt"]
+    },
+    "ProjectActivity": {
+      "title": "ProjectActivity",
+      "description": "Chronological activity feed for the project.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string" },
+        "type": { "type": "string", "enum": ["status_change", "member_added", "member_declined", "update"] },
+        "message": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["projectId", "type", "message", "userId", "createdAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "A subject-related post by a user, optionally linked to a project.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "quotedPostId": { "type": "string" },
+        "replyToPostId": { "type": "string" },
+        "content": { "type": "string" },
+        "type": { "type": "string", "enum": ["social", "proposal"] },
+        "proposalData": {
+          "type": "object",
+          "properties": {
+            "problem": { "type": "string" },
+            "solution": { "type": "string" },
+            "prototypeUrl": { "type": "string" }
+          }
+        },
+        "createdAt": { "type": "number" },
+        "likesCount": { "type": "number" },
+        "repostsCount": { "type": "number" },
+        "repliesCount": { "type": "number" },
+        "viewsCount": { "type": "number" },
+        "interestCount": { "type": "number" }
+      },
+      "required": ["authorId", "content", "createdAt", "likesCount"]
+    },
+    "PostInterest": {
+      "title": "PostInterest",
+      "description": "Tracks a user's interest in a project proposal.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["userId", "email", "createdAt"]
+    },
+    "PostLike": {
+      "title": "PostLike",
+      "description": "Tracks a user's like on a post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "PostRepost": {
+      "title": "PostRepost",
+      "description": "Tracks a user's repost on a post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "PostBookmark": {
+      "title": "PostBookmark",
+      "description": "Tracks a user's bookmark on a post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "ProjectMilestone": {
+      "title": "ProjectMilestone",
+      "description": "A milestone for a project.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["title", "completed", "createdAt"]
+    },
+    "ProjectDiscussion": {
+      "title": "ProjectDiscussion",
+      "description": "A discussion post in a project.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["projectId", "authorId", "content", "createdAt"]
+    },
+    "CollaborationRequest": {
+      "title": "CollaborationRequest",
+      "description": "A request by a user to collaborate on a project.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "declined"] },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["userId", "status", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "A notification for a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["project_status_changed", "new_discussion", "collab_request_approved", "collab_request_declined"] },
+        "message": { "type": "string" },
+        "read": { "type": "boolean" },
+        "link": { "type": "string" },
+        "projectId": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["userId", "type", "message", "read", "createdAt"]
+    },
+    "Paper": {
+      "title": "Paper",
+      "description": "A research paper or technical document.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "summary": { "type": "string" },
+        "content": { "type": "string", "description": "Extracted text content from the paper." },
+        "addedBy": { "type": "string" },
+        "projectId": { "type": "string" },
+        "isAiGenerated": { "type": "boolean" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["title", "url", "addedBy", "createdAt"]
+    },
+    "Dataset": {
+      "title": "Dataset",
+      "description": "A collection of data for research or training.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "description": { "type": "string" },
+        "content": { "type": "string", "description": "Snippet or preview of data content." },
+        "addedBy": { "type": "string" },
+        "projectId": { "type": "string" },
+        "isAiGenerated": { "type": "boolean" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["title", "url", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Public user profiles."
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/PrivateUserInfo" },
+      "description": "Private user information containing PII."
+    },
+    "/users/{userId}/bookmarks/{postId}": {
+      "schema": { "$ref": "#/entities/PostBookmark" },
+      "description": "Bookmarks tracking per user for a post."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Projects proposed or developed by users."
+    },
+    "/projects/{projectId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/ProjectMember" },
+      "description": "Members collaborating on the project."
+    },
+    "/projects/{projectId}/activity/{activityId}": {
+      "schema": { "$ref": "#/entities/ProjectActivity" },
+      "description": "Activity feed for the project."
+    },
+    "/projects/{projectId}/requests/{userId}": {
+      "schema": { "$ref": "#/entities/CollaborationRequest" },
+      "description": "Collaboration requests for the project."
+    },
+    "/projects/{projectId}/milestones/{milestoneId}": {
+      "schema": { "$ref": "#/entities/ProjectMilestone" },
+      "description": "Milestones for the project."
+    },
+    "/projects/{projectId}/discussions/{discussionId}": {
+      "schema": { "$ref": "#/entities/ProjectDiscussion" },
+      "description": "Discussions for the project."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Social feed posts by users."
+    },
+    "/posts/{postId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/PostLike" },
+      "description": "Likes tracking per user for a post."
+    },
+    "/posts/{postId}/reposts/{userId}": {
+      "schema": { "$ref": "#/entities/PostRepost" },
+      "description": "Reposts tracking per user for a post."
+    },
+    "/posts/{postId}/interest/{userId}": {
+      "schema": { "$ref": "#/entities/PostInterest" },
+      "description": "Interest tracking for project proposals."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Notifications for a user."
+    },
+    "/papers/{paperId}": {
+      "schema": { "$ref": "#/entities/Paper" },
+      "description": "Research papers."
+    },
+    "/datasets/{datasetId}": {
+      "schema": { "$ref": "#/entities/Dataset" },
+      "description": "Datasets."
+    }
+  }
+}
