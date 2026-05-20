@@ -138,27 +138,30 @@ export default function AppShell() {
     return (
       <div className="max-w-5xl mx-auto space-y-6">
         {!user && (
-          <Card className="bg-blue-50 border-blue-100 mb-6">
-            <CardHeader>
-              <CardTitle className="text-blue-900 text-xl md:text-2xl">
+          <div className="bg-gradient-to-br from-zinc-900 via-zinc-800 to-black text-white rounded-3xl p-8 md:p-12 mb-8 overflow-hidden relative shadow-xl shadow-zinc-950/10 border border-zinc-800">
+            {/* Ambient overlay */}
+            <div className="absolute right-0 bottom-0 top-0 w-1/3 opacity-10 pointer-events-none hidden md:block" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)', backgroundSize: '16px 16px' }} />
+            <div className="absolute -left-12 -bottom-12 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div className="relative z-10 max-w-2xl space-y-6">
+              <Badge className="bg-white/10 hover:bg-white/10 text-blue-450 border-0 text-[10px] uppercase font-bold tracking-widest px-3 py-1 rounded-full font-mono">
+                Developer Fellowship
+              </Badge>
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-display font-medium tracking-tight text-white leading-tight">
                 Welcome to GraceCode Network
-              </CardTitle>
-              <CardDescription className="text-blue-700">
-                A collaborative space for developers to build applications
-                focused on human wellbeing, earth, and environmental
-                protection. Join us to prototype, suggest, and develop
-                purposeful tech.
-              </CardDescription>
-            </CardHeader>
-            <CardFooter>
-              <Button
-                onClick={signIn}
-                className="bg-black text-white hover:bg-gray-800"
-              >
-                Become a Member
-              </Button>
-            </CardFooter>
-          </Card>
+              </h2>
+              <p className="text-zinc-300 text-base md:text-lg font-sans font-light leading-relaxed">
+                A collaborative space for developers to build software focused on human wellbeing, earth conservation, and environmental protection. Join us to prototype, suggest, and develop purposeful technology.
+              </p>
+              <div className="pt-4">
+                <Button
+                  onClick={signIn}
+                  className="bg-blue-500 text-white hover:bg-blue-600 rounded-full px-8 py-6 h-auto text-base font-semibold shadow-lg shadow-blue-500/10 active:scale-95 transition-all cursor-pointer border-0"
+                >
+                  Become a Member
+                </Button>
+              </div>
+            </div>
+          </div>
         )}
 
         {activeTab === "feed" && <FeedTab user={user} />}
@@ -171,78 +174,95 @@ export default function AppShell() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row font-sans w-full">
+    <div className="min-h-screen bg-zinc-50/50 flex flex-col md:flex-row font-sans w-full antialiased text-zinc-900">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex flex-col w-64 bg-white border-r border-gray-200 sticky top-0 h-screen">
-        <div className="h-16 flex items-center px-6 border-b border-gray-200">
-          <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-black rounded-md flex items-center justify-center">
-              <span className="text-white font-bold">GC</span>
+      <aside className="hidden md:flex flex-col w-68 bg-white border-r border-zinc-150/80 sticky top-0 h-screen p-5 justify-between select-none">
+        <div className="space-y-8">
+          {/* Logo Brand Block */}
+          <div className="flex items-center space-x-3 px-2">
+            <div className="w-10 h-10 bg-zinc-900 rounded-xl flex items-center justify-center shadow-lg shadow-zinc-900/10 transition-transform hover:scale-105 duration-300">
+              <span className="text-white font-display font-semibold text-lg">GC</span>
             </div>
-            <h1 className="text-xl font-bold tracking-tight text-gray-900">
-              GraceCode
-            </h1>
+            <div>
+              <h1 className="text-lg font-display font-semibold tracking-tight text-zinc-900 leading-none">
+                GraceCode
+              </h1>
+              <span className="text-[10px] text-zinc-400 font-mono tracking-wider uppercase font-medium mt-1 inline-block">Network</span>
+            </div>
           </div>
-        </div>
-        <nav className="flex-1 p-4 space-y-1">
-          <NavItem
-            icon={<Home className="w-5 h-5" />}
-            label="Home Feed"
-            active={activeTab === "feed"}
-            onClick={() => setActiveTab("feed")}
-          />
-          <NavItem
-            icon={<FolderKanban className="w-5 h-5" />}
-            label="Projects"
-            active={activeTab === "projects"}
-            onClick={() => setActiveTab("projects")}
-          />
-          <NavItem
-            icon={<Users className="w-5 h-5" />}
-            label="Network"
-            active={activeTab === "community"}
-            onClick={() => setActiveTab("community")}
-          />
-          {user && (
+
+          {/* Navigation Links */}
+          <nav className="space-y-1.5 px-0.5">
             <NavItem
-              icon={<UserCircle className="w-5 h-5" />}
-              label="My Profile"
-              active={activeTab === "profile"}
-              onClick={() => setActiveTab("profile")}
+              icon={<Home className="w-4.5 h-4.5" />}
+              label="Home Feed"
+              active={activeTab === "feed"}
+              onClick={() => setActiveTab("feed")}
             />
-          )}
-          <div className="flex items-center gap-2">
             <NavItem
-              icon={<Bell className="w-5 h-5" />}
+              icon={<FolderKanban className="w-4.5 h-4.5" />}
+              label="Projects"
+              active={activeTab === "projects"}
+              onClick={() => setActiveTab("projects")}
+            />
+            <NavItem
+              icon={<Users className="w-4.5 h-4.5" />}
+              label="Network"
+              active={activeTab === "community"}
+              onClick={() => setActiveTab("community")}
+            />
+            {user && (
+              <NavItem
+                icon={<UserCircle className="w-4.5 h-4.5" />}
+                label="My Profile"
+                active={activeTab === "profile"}
+                onClick={() => setActiveTab("profile")}
+              />
+            )}
+            <NavItem
+              icon={<Bell className="w-4.5 h-4.5" />}
               label="Notifications"
               active={activeTab === "notifications"}
               onClick={() => setActiveTab("notifications")}
             />
-          </div>
-        </nav>
-        <div className="p-4 border-t border-gray-200">
+          </nav>
+        </div>
+
+        {/* Footer Member Profile & Sign-out */}
+        <div className="pt-4 border-t border-zinc-100">
           {user ? (
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2 overflow-hidden">
-                <Avatar className="w-8 h-8 ring-2 ring-gray-100 transition-all">
+            <div className="flex items-center justify-between bg-zinc-50/50 p-2.5 rounded-2xl border border-zinc-100/50">
+              <div className="flex items-center space-x-2.5 overflow-hidden">
+                <Avatar className="w-9 h-9 border border-zinc-200 shadow-sm ring-2 ring-zinc-50 transition-all hover:ring-zinc-100">
                   <AvatarImage src={user.photoURL || undefined} />
-                  <AvatarFallback className="bg-gray-200 font-bold text-gray-700">
+                  <AvatarFallback className="bg-zinc-100 font-display font-bold text-zinc-700 text-xs text-center flex items-center justify-center">
                     {user.displayName?.charAt(0) || "U"}
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex flex-col truncate">
-                  <span className="text-sm font-bold truncate text-gray-900">
+                  <span className="text-sm font-semibold truncate text-zinc-900 leading-none mb-1">
                     {user.displayName}
                   </span>
-                  <span className="text-[10px] text-gray-500 font-mono">Verified Developer</span>
+                  <span className="text-[9px] text-zinc-500 font-mono flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full inline-block animate-pulse"></span>
+                    Verified Developer
+                  </span>
                 </div>
               </div>
-              <Button variant="ghost" size="icon" onClick={signOut} className="hover:bg-red-50 hover:text-red-600 transition-colors">
-                <LogOut className="w-4 h-4" />
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                onClick={signOut} 
+                className="w-8 h-8 rounded-xl hover:bg-rose-50 hover:text-rose-600 border border-transparent hover:border-rose-100 transition-all text-zinc-500"
+              >
+                <LogOut className="w-3.5 h-3.5" />
               </Button>
             </div>
           ) : (
-            <Button className="w-full bg-black text-white hover:bg-gray-800 rounded-xl transition-all shadow-lg shadow-gray-200" onClick={signIn}>
+            <Button 
+              className="w-full bg-zinc-900 text-white hover:bg-zinc-850 rounded-xl py-5 h-auto font-medium transition-all shadow-md shadow-zinc-900/10 active:scale-[0.98] border border-transparent hover:border-zinc-700" 
+              onClick={signIn}
+            >
               <LogIn className="w-4 h-4 mr-2" /> Sign In
             </Button>
           )}
@@ -250,57 +270,60 @@ export default function AppShell() {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col min-h-[100dvh] md:min-h-screen relative pb-16 md:pb-0 max-w-full">
-        <header className="md:hidden h-14 flex items-center justify-between px-4 bg-white border-b border-gray-200 z-10 sticky top-0">
-          <div className="flex items-center space-x-2">
-            <div className="w-6 h-6 bg-black rounded flex items-center justify-center">
-              <span className="text-white text-xs font-bold">GC</span>
+      <main className="flex-1 flex flex-col min-h-[100dvh] md:min-h-screen relative pb-20 md:pb-0 max-w-full">
+        <header className="md:hidden h-16 flex items-center justify-between px-6 bg-white/80 backdrop-blur-md border-b border-zinc-100 z-10 sticky top-0">
+          <div className="flex items-center space-x-3">
+            <div className="w-8 h-8 bg-zinc-900 rounded-lg flex items-center justify-center shadow-md shadow-zinc-900/5">
+              <span className="text-white text-xs font-display font-semibold">GC</span>
             </div>
-            <h1 className="text-lg font-bold tracking-tight text-gray-900">
-              GraceCode
-            </h1>
+            <div>
+              <h1 className="text-base font-display font-semibold tracking-tight text-zinc-900 leading-none">
+                GraceCode
+              </h1>
+              <span className="text-[8px] text-zinc-400 font-mono tracking-wider uppercase font-semibold mt-0.5 inline-block">Network</span>
+            </div>
           </div>
           {user ? (
-            <Avatar className="w-8 h-8" onClick={signOut}>
+            <Avatar className="w-8 h-8 border border-zinc-250" onClick={signOut}>
               <AvatarImage src={user.photoURL || undefined} />
-              <AvatarFallback>
+              <AvatarFallback className="bg-zinc-100 font-display font-medium text-zinc-700 text-xs">
                 {user.displayName?.charAt(0) || "U"}
               </AvatarFallback>
             </Avatar>
           ) : (
-            <Button variant="ghost" size="sm" onClick={signIn}>
+            <Button variant="ghost" size="sm" className="rounded-full font-medium" onClick={signIn}>
               Sign In
             </Button>
           )}
         </header>
 
-        <div className="flex-1 p-4 md:p-8 overflow-y-auto">
+        <div className="flex-1 p-4 md:p-8 lg:p-10 overflow-y-auto w-full">
           {renderContent()}
         </div>
 
-        {/* Mobile Bottom Navigation */}
-        <nav className="md:hidden fixed bottom-0 w-full bg-white border-t border-gray-200 flex justify-around items-center h-16 pb-safe z-20 overflow-x-auto">
+        {/* Mobile Floating Bottom Navigation */}
+        <nav className="md:hidden fixed bottom-4 left-4 right-4 bg-white/95 backdrop-blur-sm border border-zinc-150 shadow-xl shadow-zinc-950/5 flex justify-around items-center h-14 rounded-2xl z-20 px-2 overflow-hidden">
           <MobileNavItem
-            icon={<Home className="w-6 h-6" />}
+            icon={<Home className="w-5 h-5" />}
             label="Feed"
             active={activeTab === "feed"}
             onClick={() => setActiveTab("feed")}
           />
           <MobileNavItem
-            icon={<FolderKanban className="w-6 h-6" />}
+            icon={<FolderKanban className="w-5 h-5" />}
             label="Projects"
             active={activeTab === "projects"}
             onClick={() => setActiveTab("projects")}
           />
           <MobileNavItem
-            icon={<Users className="w-6 h-6" />}
+            icon={<Users className="w-5 h-5" />}
             label="Network"
             active={activeTab === "community"}
             onClick={() => setActiveTab("community")}
           />
           {user && (
             <MobileNavItem
-              icon={<Bell className="w-6 h-6" />}
+              icon={<Bell className="w-5 h-5" />}
               label="Alerts"
               active={activeTab === "notifications"}
               onClick={() => setActiveTab("notifications")}
@@ -308,7 +331,7 @@ export default function AppShell() {
           )}
           {user && (
             <MobileNavItem
-              icon={<UserCircle className="w-6 h-6" />}
+              icon={<UserCircle className="w-5 h-5" />}
               label="Profile"
               active={activeTab === "profile"}
               onClick={() => setActiveTab("profile")}
@@ -334,14 +357,14 @@ function NavItem({
   return (
     <button
       onClick={onClick}
-      className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg transition-colors ${
+      className={`w-full flex items-center space-x-3.5 px-3.5 py-2.5 rounded-xl transition-all duration-200 cursor-pointer ${
         active
-          ? "bg-black text-white"
-          : "text-gray-700 hover:bg-gray-100 hover:text-gray-900"
+          ? "bg-zinc-900 text-white font-medium shadow-md shadow-zinc-950/10"
+          : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 hover:translate-x-0.5"
       }`}
     >
       {icon}
-      <span className="font-medium text-sm">{label}</span>
+      <span className="font-semibold text-sm">{label}</span>
     </button>
   );
 }
@@ -360,12 +383,12 @@ function MobileNavItem({
   return (
     <button
       onClick={onClick}
-      className={`flex flex-col items-center justify-center w-full h-full space-y-1 ${
-        active ? "text-black" : "text-gray-500 hover:text-gray-900"
+      className={`flex flex-col items-center justify-center w-full h-full space-y-0.5 transition-all duration-200 cursor-pointer ${
+        active ? "text-zinc-950 font-semibold scale-105" : "text-zinc-400 hover:text-zinc-650"
       }`}
     >
       {icon}
-      <span className="text-[10px] font-medium leading-none">{label}</span>
+      <span className="text-[9px] font-semibold leading-none">{label}</span>
     </button>
   );
 }
@@ -1328,34 +1351,35 @@ function PostCard({ post, user }: { post: any; user: any }) {
             {post.content}
           </p>
           {post.type === "proposal" && post.proposalData && (
-            <div className="mt-4 p-5 bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 rounded-2xl shadow-sm space-y-4">
+            <div className="mt-4 p-6 bg-zinc-50 border border-zinc-150 rounded-2xl shadow-sm space-y-4">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-blue-700">
-                  <Rocket className="w-5 h-5 flex-shrink-0" />
-                  <span className="text-sm font-black uppercase tracking-widest">Project Proposal</span>
+                <div className="flex items-center gap-2 text-zinc-900">
+                  <Rocket className="w-4.5 h-4.5 flex-shrink-0 text-zinc-650" />
+                  <span className="text-[10px] font-semibold uppercase tracking-wider font-mono text-zinc-500">Project Proposal</span>
                 </div>
-                <Badge className="bg-blue-600 text-white border-0 font-bold px-3">Call for Contributors</Badge>
+                <Badge className="bg-zinc-900 text-white hover:bg-zinc-900 border-0 font-medium px-3 text-[9px] rounded-full font-mono">Call for Contributors</Badge>
               </div>
               
               <div className="space-y-3">
                 <div>
-                   <h4 className="text-xs font-bold text-blue-600 uppercase tracking-wider mb-1 flex items-center gap-1">
-                     <ShieldCheck className="w-3 h-3" /> World Problem
+                   <h4 className="text-[9px] font-semibold text-zinc-400 uppercase tracking-wider mb-1 flex items-center gap-1 font-mono">
+                     <ShieldCheck className="w-3.5 h-3.5" /> World Problem
                    </h4>
-                   <p className="text-[15px] font-bold text-gray-900 leading-snug">{post.proposalData.problem}</p>
+                   <p className="text-sm font-semibold text-zinc-900 leading-snug">{post.proposalData.problem}</p>
                 </div>
                 <div>
-                   <h4 className="text-xs font-bold text-blue-600 uppercase tracking-wider mb-1 flex items-center gap-1">
-                     <Cpu className="w-3 h-3" /> Proposed Solution
+                   <h4 className="text-[9px] font-semibold text-zinc-400 uppercase tracking-wider mb-1 flex items-center gap-1 font-mono">
+                     <Cpu className="w-3.5 h-3.5" /> Proposed Solution
                    </h4>
-                   <p className="text-sm text-gray-700 leading-relaxed">{post.proposalData.solution}</p>
+                   <p className="text-xs text-zinc-650 leading-relaxed">{post.proposalData.solution}</p>
                 </div>
                 {post.proposalData.prototypeUrl && (
                   <div className="pt-2">
                     <a 
                       href={post.proposalData.prototypeUrl} 
                       target="_blank" 
-                      className="text-xs font-bold text-blue-600 hover:underline flex items-center gap-2 bg-white w-fit px-3 py-1.5 rounded-full border border-blue-100 shadow-sm"
+                      rel="noopener noreferrer"
+                      className="text-[11px] font-semibold text-zinc-600 hover:text-zinc-900 hover:border-zinc-300 flex items-center gap-2 bg-white w-fit px-3 py-1.5 rounded-full border border-zinc-200 shadow-sm"
                     >
                       <PlusCircle className="w-3.5 h-3.5" /> View Prototype
                     </a>
@@ -1367,17 +1391,17 @@ function PostCard({ post, user }: { post: any; user: any }) {
                 <Button 
                   onClick={(e) => { e.stopPropagation(); handleInterest(); }}
                   disabled={isInterestLoading || !user}
-                  className={`flex-1 h-12 rounded-xl font-bold transition-all shadow-md active:translate-y-0.5 ${isInterested ? "bg-green-600 hover:bg-green-700 text-white" : "bg-blue-600 hover:bg-blue-700 text-white"}`}
+                  className={`flex-1 h-11 rounded-xl text-xs font-semibold border-0 transition-all cursor-pointer ${isInterested ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-500/10" : "bg-zinc-900 hover:bg-zinc-850 text-white"}`}
                 >
-                  {isInterested ? <ShieldCheck className="w-5 h-5 mr-2" /> : <Mail className="w-5 h-5 mr-2" />}
+                  {isInterested ? <ShieldCheck className="w-4 h-4 mr-1.5" /> : <Mail className="w-4 h-4 mr-1.5" />}
                   {isInterested ? "I'm Contributing!" : "Accept & Contribute"}
                 </Button>
                 {user && user.uid === post.authorId && !post.projectId && (
                   <Button 
-                   onClick={(e) => { e.stopPropagation(); handlePromoteToProject(); }}
-                   disabled={isPromoting}
-                   variant="outline"
-                   className="h-12 px-6 rounded-xl font-bold border-blue-200 text-blue-600 hover:bg-blue-50"
+                    onClick={(e) => { e.stopPropagation(); handlePromoteToProject(); }}
+                    disabled={isPromoting}
+                    variant="outline"
+                    className="h-11 px-5 rounded-xl font-semibold border-zinc-200 text-zinc-700 hover:bg-zinc-50 cursor-pointer text-xs"
                   >
                     {isPromoting ? "Promoting..." : "Promote to Projects"}
                   </Button>
@@ -1844,83 +1868,62 @@ function ProjectsTab({ user }: any) {
   }
 
   return (
-    <>
-      <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight">Project Lab</h2>
-          <p className="text-sm text-gray-500">
-            Build solutions for world problems with the Google Ecosystem.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <Tabs value={projectView} onValueChange={(v: any) => setProjectView(v)} className="bg-gray-100 p-1 rounded-xl hidden sm:flex">
-            <TabsList className="bg-transparent gap-1">
-              <TabsTrigger value="projects" className="rounded-lg font-bold text-xs data-[state=active]:bg-white data-[state=active]:shadow-sm">Active Projects</TabsTrigger>
-              <TabsTrigger value="proposals" className="rounded-lg font-bold text-xs data-[state=active]:bg-white data-[state=active]:shadow-sm">Proposals</TabsTrigger>
-            </TabsList>
-          </Tabs>
-
+    <div className="max-w-7xl mx-auto">
+      {/* Google Research Hero Style */}
+      <div className="py-12 md:py-16 border-b border-gray-100 mb-12">
+        <h1 className="text-4xl md:text-6xl font-display font-medium tracking-tight text-gray-900 mb-6">
+          Exploration Lab
+        </h1>
+        <p className="max-w-2xl text-lg md:text-xl text-gray-500 leading-relaxed font-sans font-light">
+          We translate discovery into real-world impact. Explore our research papers, 
+          datasets, and collaborative projects focused on human wellbeing and the environment.
+        </p>
+        
+        <div className="mt-10 flex flex-wrap gap-4 items-center">
           {user && (
-              <div className="flex items-center gap-2">
-                <DropdownMenu>
-                  <DropdownMenuTrigger className={cn("inline-flex shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-background h-8 gap-1.5 px-2.5 text-sm font-medium transition-all hover:bg-muted hover:text-foreground outline-none")}>
-                    <PlusCircle className="w-4 h-4 mr-2" /> Add Resource
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                     <DropdownMenuItem onClick={() => setIsPaperDialogOpen(true)}>
-                       <FileText className="w-4 h-4 mr-2" /> New Paper
-                     </DropdownMenuItem>
-                     <DropdownMenuItem onClick={() => setIsDatasetDialogOpen(true)}>
-                       <Database className="w-4 h-4 mr-2" /> New Dataset
-                     </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-
-                <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                  <DialogTrigger asChild>
-                    <Button className="bg-black text-white hover:bg-gray-800">
-                      <PlusCircle className="w-4 h-4 mr-2" /> New Project
-                    </Button>
-                  </DialogTrigger>
-                <DialogContent className="sm:max-w-[425px]">
-                  <DialogTitle className="sr-only">New Project Form</DialogTitle>
-                <DialogHeader>
-                  <DialogTitle>Propose a Project</DialogTitle>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="bg-[#4285F4] hover:bg-[#3367D6] text-white rounded-full px-8 py-6 h-auto text-lg font-medium shadow-none">
+                  Propose a Project
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[500px] border-0 shadow-2xl rounded-3xl p-8">
+                <DialogTitle className="text-3xl font-display font-medium mb-2">New Research Project</DialogTitle>
+                <DialogDescription className="text-gray-500 mb-6">
+                  Outline your hypothesis and the technology stack you intend to use.
+                </DialogDescription>
+                <div className="grid gap-6">
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Project Name</label>
+                    <label className="text-sm font-semibold text-gray-700">Project Title</label>
                     <Input
                       value={projectName}
                       onChange={(e) => setProjectName(e.target.value)}
-                      placeholder="e.g., CleanWater Tracker"
+                      placeholder="e.g., Ambient Air Synthesis"
+                      className="rounded-xl border-gray-200 focus:ring-[#4285F4] h-12"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">
-                      Description & Needs
-                    </label>
+                    <label className="text-sm font-semibold text-gray-700">Abstract & Methodology</label>
                     <Textarea
                       value={projectDesc}
                       onChange={(e) => setProjectDesc(e.target.value)}
-                      placeholder="Describe the stack, the mission, and what contributors you need..."
+                      placeholder="Describe the problem, your solution, and the required dataset..."
+                      className="min-h-[150px] rounded-xl border-gray-200 focus:ring-[#4285F4]"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Domain</label>
+                    <label className="text-sm font-semibold text-gray-700">Focus Area</label>
                     <div className="flex gap-2">
                       <Button
                         variant={focus === "wellbeing" ? "default" : "outline"}
-                        size="sm"
+                        className={`rounded-full px-6 ${focus === "wellbeing" ? "bg-[#4285F4] hover:bg-[#3367D6] border-0 text-white" : "border-gray-200"}`}
                         onClick={() => setFocus("wellbeing")}
                       >
                         Human Wellbeing
                       </Button>
                       <Button
                         variant={focus === "environment" ? "default" : "outline"}
-                        size="sm"
+                        className={`rounded-full px-6 ${focus === "environment" ? "bg-[#34A853] hover:bg-[#2D8E47] border-0 text-white" : "border-gray-200"}`}
                         onClick={() => setFocus("environment")}
                       >
                         Environment
@@ -1928,195 +1931,58 @@ function ProjectsTab({ user }: any) {
                     </div>
                   </div>
                 </div>
-                <div className="flex justify-end">
+                <div className="mt-8">
                   <Button
                     onClick={handleCreateProject}
                     disabled={!projectName || !projectDesc}
+                    className="w-full bg-gray-900 hover:bg-black text-white h-14 rounded-full text-lg font-medium shadow-lg transition-transform active:scale-[0.98]"
                   >
-                    Create Project
+                    Launch Initiative
                   </Button>
                 </div>
               </DialogContent>
             </Dialog>
-
-            <Dialog open={isPaperDialogOpen} onOpenChange={setIsPaperDialogOpen}>
-              <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
-                  <DialogTitle>Add Research Paper</DialogTitle>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                  <div className="space-y-4">
-                    <div className="border-2 border-dashed border-gray-200 rounded-xl p-6 text-center hover:border-black transition-all cursor-pointer relative">
-                      <input 
-                        type="file" 
-                        accept=".txt,.md,.pdf,.json" 
-                        className="absolute inset-0 opacity-0 cursor-pointer"
-                        onChange={(e) => handleFileUpload(e, 'paper')}
-                      />
-                      <FileText className="w-10 h-10 mx-auto text-gray-400 mb-2" />
-                      <p className="text-sm font-bold text-gray-900">{isUploading ? "Uploading..." : "Click to upload paper (.txt, .md, .json)"}</p>
-                      <p className="text-[10px] text-gray-500 mt-1">PDF support via text extraction</p>
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Title</label>
-                    <Input value={paperTitle} onChange={(e) => setPaperTitle(e.target.value)} placeholder="Paper Title..." />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">External URL (Optional)</label>
-                    <Input value={paperUrl} onChange={(e) => setPaperUrl(e.target.value)} placeholder="arXiv / PDF link..." />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Summary (Optional)</label>
-                    <Textarea value={paperSummary} onChange={(e) => setPaperSummary(e.target.value)} placeholder="Short summary..." />
-                  </div>
-                </div>
-                <div className="flex justify-end">
-                  <Button onClick={handleAddPaper} disabled={!paperTitle || isUploading}>Add Paper</Button>
-                </div>
-              </DialogContent>
-            </Dialog>
-
-            {/* Manual Dataset Dialog */}
-            <Dialog open={isDatasetDialogOpen} onOpenChange={setIsDatasetDialogOpen}>
-              <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
-                  <DialogTitle>Add Dataset</DialogTitle>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                  <div className="space-y-4">
-                    <div className="border-2 border-dashed border-gray-200 rounded-xl p-6 text-center hover:border-black transition-all cursor-pointer relative">
-                      <input 
-                        type="file" 
-                        accept=".txt,.csv,.json" 
-                        className="absolute inset-0 opacity-0 cursor-pointer"
-                        onChange={(e) => handleFileUpload(e, 'dataset')}
-                      />
-                      <Database className="w-10 h-10 mx-auto text-gray-400 mb-2" />
-                      <p className="text-sm font-bold text-gray-900">{isUploading ? "Uploading..." : "Click to upload dataset (.csv, .json, .txt)"}</p>
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Title</label>
-                    <Input value={datasetTitle} onChange={(e) => setDatasetTitle(e.target.value)} placeholder="Dataset Title..." />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">External URL (Optional)</label>
-                    <Input value={datasetUrl} onChange={(e) => setDatasetUrl(e.target.value)} placeholder="Kaggle / Portal link..." />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Description (Optional)</label>
-                    <Textarea value={datasetDesc} onChange={(e) => setDatasetDesc(e.target.value)} placeholder="What's in this dataset?" />
-                  </div>
-                </div>
-                <div className="flex justify-end">
-                  <Button onClick={handleAddDataset} disabled={!datasetTitle || isUploading}>Add Dataset</Button>
-                </div>
-              </DialogContent>
-            </Dialog>
-          </div>
           )}
+
+          <div className="flex bg-gray-100/50 p-1 rounded-full border border-gray-200">
+            <button 
+              onClick={() => setProjectView("projects")}
+              className={`px-6 py-2 rounded-full text-sm font-medium transition-all ${projectView === "projects" ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-900"}`}
+            >
+              Active Projects
+            </button>
+            <button 
+              onClick={() => setProjectView("proposals")}
+              className={`px-6 py-2 rounded-full text-sm font-medium transition-all ${projectView === "proposals" ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-900"}`}
+            >
+              Research Proposals
+            </button>
+          </div>
         </div>
       </div>
 
-      <div className="flex flex-col sm:hidden">
-         <Tabs value={projectView} onValueChange={(v: any) => setProjectView(v)} className="bg-gray-100 p-1 rounded-xl">
-            <TabsList className="bg-transparent gap-1 w-full flex">
-              <TabsTrigger value="projects" className="rounded-lg font-bold text-xs flex-1 data-[state=active]:bg-white data-[state=active]:shadow-sm">Active Projects</TabsTrigger>
-              <TabsTrigger value="proposals" className="rounded-lg font-bold text-xs flex-1 data-[state=active]:bg-white data-[state=active]:shadow-sm">Proposals</TabsTrigger>
-            </TabsList>
-          </Tabs>
-      </div>
-
-      {/* Community Resouce Stacks */}
-      {(communityPapers.length > 0 || communityDatasets.length > 0) && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4 border-y border-gray-100 mb-6">
-           {communityPapers.length > 0 && (
-             <div className="space-y-3">
-               <div className="flex items-center gap-2 px-2">
-                  <FileText className="w-4 h-4 text-blue-600" />
-                  <h3 className="text-xs font-black uppercase tracking-widest text-blue-900">Community Papers</h3>
-               </div>
-               <div className="flex gap-3 overflow-x-auto pb-2 px-2 scrollbar-hide">
-                 {communityPapers.map(paper => (
-                   <a 
-                    key={paper.id} 
-                    href={paper.url} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="min-w-[200px] p-3 bg-white border border-gray-100 rounded-xl shadow-sm hover:border-blue-200 transition-all flex flex-col justify-between"
-                  >
-                     <p className="text-xs font-bold line-clamp-2 text-gray-900">{paper.title}</p>
-                     <span className="text-[10px] text-blue-600 font-medium">Research Paper</span>
-                   </a>
-                 ))}
-               </div>
-             </div>
-           )}
-
-           {communityDatasets.length > 0 && (
-             <div className="space-y-3">
-               <div className="flex items-center gap-2 px-2">
-                  <Database className="w-4 h-4 text-green-600" />
-                  <h3 className="text-xs font-black uppercase tracking-widest text-green-900">Community Datasets</h3>
-               </div>
-               <div className="flex gap-3 overflow-x-auto pb-2 px-2 scrollbar-hide">
-                 {communityDatasets.map(dataset => (
-                   <a 
-                    key={dataset.id} 
-                    href={dataset.url} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="min-w-[200px] p-3 bg-white border border-gray-100 rounded-xl shadow-sm hover:border-green-200 transition-all flex flex-col justify-between"
-                  >
-                     <p className="text-xs font-bold line-clamp-2 text-gray-900">{dataset.title}</p>
-                     <span className="text-[10px] text-green-600 font-medium">Dataset</span>
-                   </a>
-                 ))}
-               </div>
-             </div>
-           )}
-        </div>
-      )}
-
-      {projectView === "projects" ? (
-        <>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
-            <div className="relative flex-1 max-w-sm">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
-              <Input
-                placeholder="Search projects..."
-                className="pl-9"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </div>
-            <div className="flex gap-2 shrink-0">
-              <Button
-                variant={filterFocus === "all" ? "default" : "outline"}
-                size="sm"
-                onClick={() => setFilterFocus("all")}
-              >
-                All Domains
-              </Button>
-              <Button
-                variant={filterFocus === "wellbeing" ? "default" : "outline"}
-                size="sm"
-                onClick={() => setFilterFocus("wellbeing")}
-              >
-                Human Wellbeing
-              </Button>
-              <Button
-                variant={filterFocus === "environment" ? "default" : "outline"}
-                size="sm"
-                onClick={() => setFilterFocus("environment")}
-              >
-                Environment
-              </Button>
-            </div>
+      {/* Sub-navigation & Community Section */}
+      <div className="pb-12">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 mb-12">
+          <div className="flex flex-wrap gap-8">
+            <FilterLink label="All Focus" active={filterFocus === "all"} onClick={() => setFilterFocus("all")} />
+            <FilterLink label="Human Wellbeing" active={filterFocus === "wellbeing"} onClick={() => setFilterFocus("wellbeing")} />
+            <FilterLink label="Environment" active={filterFocus === "environment"} onClick={() => setFilterFocus("environment")} />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="relative w-full md:w-80">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Input
+              placeholder="Search research..."
+              className="pl-11 pr-4 py-6 bg-white border-gray-200 rounded-full focus:ring-[#4285F4] w-full shadow-sm"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+        </div>
+
+        {projectView === "projects" ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-20">
             {filteredProjects.map((project) => (
               <ProjectCard
                 key={project.id}
@@ -2125,158 +1991,134 @@ function ProjectsTab({ user }: any) {
                 onClick={() => setSelectedProject(project)}
               />
             ))}
-            {projects.length === 0 && (
-              <div className="col-span-full text-center py-12 text-gray-500 bg-white border rounded-lg border-dashed">
-                No projects found. Propose the first one!
+            {filteredProjects.length === 0 && (
+              <div className="col-span-full py-20 text-center">
+                <p className="text-xl text-gray-400 font-display">No active initiatives matching your criteria.</p>
               </div>
             )}
           </div>
-        </>
-      ) : (
-        <div className="space-y-6">
-           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {proposals.map((proposal) => (
-                <div key={proposal.id} className="bg-white border-2 border-blue-50 rounded-[2rem] overflow-hidden p-6 shadow-sm hover:shadow-md transition-all flex flex-col h-full">
-                   <div className="flex items-center justify-between mb-4">
-                      <div className="flex items-center gap-2">
-                         <Rocket className="w-5 h-5 text-blue-600" />
-                         <span className="text-[10px] font-black uppercase tracking-widest text-blue-900">Community Stand</span>
-                      </div>
-                      <Badge className="bg-blue-100 text-blue-700 border-0 font-bold px-2 py-0">Draft</Badge>
-                   </div>
-                   <h3 className="text-lg font-black text-gray-900 leading-tight mb-2 line-clamp-2">
-                     {proposal.proposalData?.problem}
-                   </h3>
-                   <p className="text-sm text-gray-500 line-clamp-3 mb-6 flex-1">
-                     {proposal.proposalData?.solution}
-                   </p>
-                   <div className="flex items-center justify-between pt-4 border-t border-gray-50">
-                      <div className="flex items-center gap-2">
-                        <Mail className="w-4 h-4 text-blue-600" />
-                        <span className="text-xs font-bold text-gray-600">{proposal.interestCount || 0} interested</span>
-                      </div>
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        className="rounded-full border-blue-100 text-blue-600 hover:bg-blue-50 font-bold"
-                        onClick={() => setSelectedProposal(proposal)}
-                      >
-                        Learn More
-                      </Button>
-                   </div>
-                </div>
-              ))}
-              {proposals.length === 0 && (
-                <div className="col-span-full text-center py-12 text-gray-500 bg-white border rounded-lg border-dashed">
-                  No community proposals found. Start one on the feed!
-                </div>
-              )}
-           </div>
-        </div>
-      )}
-    </div>
-
-    {/* Proposal Detail Dialog */}
-    <Dialog open={!!selectedProposal} onOpenChange={(open) => !open && setSelectedProposal(null)}>
-      <DialogContent className="sm:max-w-[600px] rounded-[2rem] p-0 overflow-hidden border-0 shadow-2xl">
-        <DialogTitle className="sr-only">Project Proposal Details</DialogTitle>
-        {selectedProposal && (
-          <div className="flex flex-col">
-            <div className="bg-gradient-to-br from-blue-600 to-indigo-700 p-8 text-white">
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-3">
-                   <div className="p-3 bg-white/20 rounded-2xl backdrop-blur-md">
-                     <Rocket className="w-6 h-6 text-white" />
-                   </div>
-                   <div>
-                     <h3 className="text-sm font-black uppercase tracking-widest text-blue-100">Community Stand</h3>
-                     <DialogTitle className="text-2xl font-black leading-tight">Project Proposal</DialogTitle>
-                   </div>
-                </div>
-                <Badge className="bg-white/20 text-white border-white/30 font-bold px-3 py-1 backdrop-blur-sm">Call for Contributors</Badge>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+            {proposals.map((proposal) => (
+              <ResearchProposalCard 
+                key={proposal.id} 
+                proposal={proposal} 
+                onClick={() => setSelectedProposal(proposal)} 
+              />
+            ))}
+            {proposals.length === 0 && (
+              <div className="col-span-full py-20 text-center">
+                <p className="text-xl text-gray-400 font-display">No open calls for research at this time.</p>
               </div>
-
-              <div className="space-y-6">
-                <div>
-                   <h4 className="text-xs font-bold text-blue-200 uppercase tracking-wider mb-2 flex items-center gap-2">
-                     <ShieldCheck className="w-4 h-4" /> The World Problem
-                   </h4>
-                   <p className="text-lg font-bold text-white leading-snug">{selectedProposal.proposalData?.problem}</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-8 space-y-8 bg-white">
-              <div>
-                 <h4 className="text-xs font-bold text-blue-600 uppercase tracking-wider mb-2 flex items-center gap-2">
-                   <Cpu className="w-4 h-4" /> Proposed Solution & Prototype
-                 </h4>
-                 <div className="bg-blue-50/50 p-5 rounded-2xl border border-blue-100 italic text-gray-700 leading-relaxed">
-                   &quot;{selectedProposal.proposalData?.solution}&quot;
-                 </div>
-              </div>
-
-              {selectedProposal.proposalData?.prototypeUrl && (
-                 <div className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100">
-                    <div className="flex items-center gap-3">
-                       <PlusCircle className="w-5 h-5 text-gray-400" />
-                       <span className="text-sm font-bold text-gray-600">Prototype Repository</span>
-                    </div>
-                    <a 
-                      href={selectedProposal.proposalData.prototypeUrl} 
-                      target="_blank" 
-                      className="text-xs font-black text-blue-600 hover:underline uppercase tracking-widest"
-                    >
-                      View Source
-                    </a>
-                 </div>
-              )}
-
-              <div className="flex items-center justify-between px-2">
-                 <div className="flex items-center gap-3">
-                   <div className="flex -space-x-2">
-                      {[1,2,3].map(i => (
-                        <div key={i} className="w-8 h-8 rounded-full border-2 border-white bg-blue-100 flex items-center justify-center text-[10px] font-bold text-blue-600">
-                           {String.fromCharCode(64 + i)}
-                        </div>
-                      ))}
-                   </div>
-                   <p className="text-xs font-bold text-gray-500">
-                     <span className="text-blue-600">{selectedProposal.interestCount || 0}</span> people interested in contributing
-                   </p>
-                 </div>
-                 <Badge variant="outline" className="text-[10px] font-bold py-1 bg-gray-50">Draft Phase</Badge>
-              </div>
-              
-              <div className="pt-4 flex gap-4">
-                 <Button 
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    const el = document.getElementById(`post-${selectedProposal.id}`);
-                    if (el) {
-                       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                       setSelectedProposal(null);
-                    } else {
-                       alert("Find this stand in the main feed to join!");
-                    }
-                  }}
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-black h-14 rounded-2xl shadow-lg border-b-4 border-blue-800 active:border-b-0 active:translate-y-1 transition-all"
-                 >
-                    Find in Feed & Join
-                 </Button>
-                 <DialogClose asChild>
-                    <Button variant="outline" className="h-14 px-8 rounded-2xl font-bold border-gray-200">
-                      Close
-                    </Button>
-                 </DialogClose>
-              </div>
-              <p className="text-[10px] text-center text-gray-400 font-medium">To join this project, please find the original post in the feed and click &quot;Accept &amp; Contribute&quot;</p>
-            </div>
+            )}
           </div>
         )}
-      </DialogContent>
-    </Dialog>
-    </>
+      </div>
+
+      {/* Resources Shelf */}
+      <div className="mt-20 pt-20 border-t border-gray-100 pb-20">
+        <div className="flex items-center justify-between mb-12">
+          <h2 className="text-3xl font-display font-medium text-gray-900 tracking-tight">Community Resources</h2>
+          {user && (
+            <div className="flex gap-4">
+               <Button 
+                variant="outline" 
+                className="rounded-full border-gray-200 text-gray-600 hover:border-gray-900 hover:bg-white"
+                onClick={() => setIsPaperDialogOpen(true)}
+               >
+                 <PlusCircle className="w-4 h-4 mr-2" /> New Paper
+               </Button>
+               <Button 
+                variant="outline" 
+                className="rounded-full border-gray-200 text-gray-600 hover:border-gray-900 hover:bg-white"
+                onClick={() => setIsDatasetDialogOpen(true)}
+               >
+                 <PlusCircle className="w-4 h-4 mr-2" /> New Dataset
+               </Button>
+            </div>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-20">
+           <div>
+              <div className="flex items-center gap-2 mb-8 text-[#4285F4]">
+                <FileText className="w-5 h-5" />
+                <h3 className="font-sans font-bold uppercase tracking-[0.2em] text-[10px]">Publications</h3>
+              </div>
+              <div className="space-y-2">
+                {communityPapers.map(paper => (
+                  <ResourceItem key={paper.id} title={paper.title} type="Research" url={paper.url} />
+                ))}
+              </div>
+           </div>
+           <div>
+              <div className="flex items-center gap-2 mb-8 text-[#34A853]">
+                <Database className="w-5 h-5" />
+                <h3 className="font-sans font-bold uppercase tracking-[0.2em] text-[10px]">Open Data</h3>
+              </div>
+              <div className="space-y-2">
+                {communityDatasets.map(dataset => (
+                  <ResourceItem key={dataset.id} title={dataset.title} type="Dataset" url={dataset.url} />
+                ))}
+              </div>
+           </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FilterLink({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+  return (
+    <button 
+      onClick={onClick}
+      className={`text-sm font-medium transition-all relative pb-2 ${active ? 'text-gray-900 border-b-2 border-[#4285F4]' : 'text-gray-400 hover:text-gray-900'}`}
+    >
+      {label}
+    </button>
+  );
+}
+
+function ResourceItem({ title, type, url }: { title: string; type: string; url?: string }) {
+  return (
+    <a 
+      href={url} 
+      target="_blank" 
+      rel="noopener noreferrer"
+      className="group flex flex-col items-start py-6 border-b border-gray-100 hover:bg-gray-50/50 transition-all px-2 -mx-2 rounded-lg"
+    >
+      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">{type}</span>
+      <h4 className="text-xl font-sans font-medium text-gray-900 group-hover:text-[#4285F4] transition-colors leading-tight">
+        {title}
+      </h4>
+      <div className="mt-4 flex items-center text-[#4285F4] opacity-0 group-hover:opacity-100 transition-all font-bold text-xs uppercase tracking-wider">
+        <span>View full report</span>
+        <ChevronRight className="w-4 h-4 ml-1" />
+      </div>
+    </a>
+  );
+}
+
+function ResearchProposalCard({ proposal, onClick }: { proposal: any; onClick: () => void }) {
+  return (
+    <div 
+      onClick={onClick}
+      className="group cursor-pointer space-y-4 pb-10 border-b border-gray-100 hover:border-gray-900 transition-all duration-300"
+    >
+      <div className="flex items-center justify-between">
+        <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#4285F4]">Proposed Stand</span>
+        <span className="text-[10px] text-gray-400 font-bold">{proposal.interestCount || 0} Collaborators</span>
+      </div>
+      <h3 className="text-2xl font-display font-medium text-gray-900 leading-tight line-clamp-2 group-hover:text-[#4285F4] transition-colors">
+        {proposal.proposalData?.problem}
+      </h3>
+      <p className="text-base text-gray-500 line-clamp-3 leading-relaxed font-light">
+        {proposal.proposalData?.solution}
+      </p>
+      <div className="flex items-center text-sm font-bold text-gray-900 group-hover:translate-x-2 transition-transform">
+        Explore proposal <ChevronRight className="w-4 h-4 ml-1 text-[#4285F4]" />
+      </div>
+    </div>
   );
 }
 
@@ -2291,68 +2133,39 @@ function ProjectCard({
 }) {
   return (
     <div
-      className="bg-white rounded-xl border border-gray-200 overflow-hidden cursor-pointer hover:border-black hover:shadow-md transition-all group flex flex-col"
+      className="group cursor-pointer flex flex-col h-full border-b border-gray-100 pb-12 hover:border-gray-900 transition-all duration-500"
       onClick={onClick}
     >
-      <div className="p-5 flex-1 space-y-4">
-        <div className="flex justify-between items-start">
-          <div className="space-y-2">
-            <h3 className="text-xl font-bold tracking-tight text-gray-900 group-hover:underline decoration-2 underline-offset-4">
-              {project.name}
-            </h3>
-            <div className="flex items-center gap-2">
-              <Badge
-                variant="outline"
-                className="text-[10px] uppercase font-bold tracking-wider text-gray-600 bg-gray-50"
-              >
-                {project.status}
-              </Badge>
-              <Badge
-                className={`text-[10px] uppercase font-bold tracking-wider border-none ${project.focus === "environment" ? "bg-green-100/80 text-green-800" : "bg-blue-100/80 text-blue-800"}`}
-              >
-                {project.focus}
-              </Badge>
-            </div>
-          </div>
+      <div className="relative aspect-video mb-8 bg-gray-100 overflow-hidden rounded-sm">
+        <div className="absolute inset-0 bg-gradient-to-br from-gray-50 to-gray-200" />
+        {/* Mock visual pattern */}
+        <div className="absolute inset-0 opacity-10 flex items-center justify-center pointer-events-none">
+          <div className="w-full h-full" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, black 1px, transparent 0)', backgroundSize: '24px 24px' }} />
         </div>
-
-        <p className="text-sm text-gray-600 whitespace-pre-wrap line-clamp-3 leading-relaxed">
-          {project.description}
-        </p>
-
-        <div className="space-y-1.5 pt-2">
-          <div className="flex justify-between text-[11px] uppercase font-bold tracking-wider text-gray-400">
-            <span>Progress</span>
-            <span className="text-gray-900">{project.status}</span>
-          </div>
-          <div className="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
-            <div
-              className="bg-black h-1.5 transition-all duration-500 ease-out"
-              style={{
-                width:
-                  project.status === "completed"
-                    ? "100%"
-                    : project.status === "development"
-                      ? "75%"
-                      : project.status === "prototyping"
-                        ? "50%"
-                        : "25%",
-              }}
-            ></div>
-          </div>
+        <div className="absolute top-4 left-4">
+          <Badge className={`rounded-full px-3 py-1 border-0 text-[10px] uppercase font-black tracking-widest text-white ${project.focus === 'environment' ? 'bg-[#34A853]' : 'bg-[#4285F4]'}`}>
+            {project.focus}
+          </Badge>
         </div>
       </div>
-      <div className="bg-gray-50 px-5 flex justify-between items-center border-t border-gray-100 py-3">
-        <span className="text-xs text-gray-500 font-medium tracking-wide">
-          Updated {formatDistanceToNow(project.updatedAt || project.createdAt)}{" "}
-          ago
-        </span>
-        <Button
-          size="sm"
-          className="h-8 text-xs font-semibold bg-black text-white hover:bg-gray-800"
-        >
-          View Details &rarr;
-        </Button>
+      
+      <div className="flex-1 space-y-4">
+        <h3 className="text-2xl font-display font-medium text-gray-900 leading-tight group-hover:text-[#4285F4] transition-colors">
+          {project.name}
+        </h3>
+        <p className="text-base text-gray-500 line-clamp-3 leading-relaxed font-light">
+          {project.description}
+        </p>
+      </div>
+
+      <div className="mt-8 flex items-center justify-between text-xs font-bold text-gray-900 uppercase tracking-widest">
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
+          <span>{project.status}</span>
+        </div>
+        <div className="flex items-center group-hover:translate-x-2 transition-transform">
+          View Detail <ChevronRight className="w-4 h-4 ml-1 text-[#4285F4]" />
+        </div>
       </div>
     </div>
   );
@@ -4794,41 +4607,52 @@ function BibleReadingGate({ user, profile, onComplete }: { user: any; profile: a
 
   if (!selectedPlanId) {
     return (
-      <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-        <div className="text-center space-y-6 max-w-3xl mx-auto py-16">
-          <div className="w-24 h-24 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-8 rotate-3 shadow-blue-100 shadow-xl">
-            <BookOpen className="w-12 h-12" />
+      <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700 max-w-4xl mx-auto">
+        <div className="text-center space-y-6 max-w-2xl mx-auto py-12">
+          <div className="w-20 h-20 bg-zinc-900 text-white rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-xl shadow-zinc-950/10">
+            <BookOpen className="w-10 h-10" />
           </div>
-          <h2 className="text-4xl md:text-5xl font-black tracking-tight text-gray-900">Spiritual First.</h2>
-          <div className="p-8 bg-blue-600 border border-blue-500 rounded-[2rem] shadow-2xl text-white leading-relaxed text-xl relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-4 opacity-10">
-              <BookOpen className="w-32 h-32" />
-            </div>
-            <p className="relative z-10 font-serif italic">
+          <h2 className="text-3xl md:text-5xl font-display font-semibold tracking-tight text-zinc-900 leading-none">Spiritual First.</h2>
+          
+          <div className="p-8 bg-zinc-900 border border-zinc-805 rounded-3xl shadow-xl shadow-zinc-950/10 text-white leading-relaxed relative overflow-hidden text-center">
+            {/* Elegant faint background design lines */}
+            <div className="absolute right-0 bottom-0 top-0 w-1/3 opacity-5 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '12px 12px' }} />
+            <p className="relative z-10 font-serif italic text-lg md:text-xl text-zinc-100">
                &quot;For what can a man give in exchange for his soul?&quot;
             </p>
-            <p className="mt-4 text-blue-100 text-base not-italic font-medium">— Matthew 16:26</p>
+            <p className="mt-4 text-zinc-400 text-sm font-mono tracking-wider">— Matthew 16:26</p>
           </div>
-          <p className="text-gray-500 font-medium max-w-xl mx-auto">
+          
+          <p className="text-zinc-500 font-medium text-sm md:text-base">
             Choose your daily reading path. Success and peace come from daily meditation on His word.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {READING_PLANS.map((plan) => (
-            <Card key={plan.id} className="hover:border-blue-500 transition-all cursor-pointer group shadow-lg hover:shadow-2xl h-full flex flex-col border-2 border-transparent rounded-[2rem] p-4 overflow-hidden relative" onClick={() => handleSelectPlan(plan.id)}>
-              <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-bl-[4rem] -mr-16 -mt-16 group-hover:bg-blue-100 transition-colors"></div>
-              <CardHeader className="flex-1 text-center relative z-10 pt-8">
-                <div className="w-16 h-16 bg-white shadow-md text-blue-500 rounded-2xl flex items-center justify-center mb-6 mx-auto group-hover:scale-110 transition-transform">
-                  <BookOpen className="w-8 h-8" />
+            <div 
+              key={plan.id} 
+              className="bg-white hover:border-zinc-300 border border-zinc-200 transition-all cursor-pointer group shadow-sm hover:shadow-md hover:-translate-y-1 h-full flex flex-col rounded-3xl p-6 overflow-hidden relative" 
+              onClick={() => handleSelectPlan(plan.id)}
+            >
+              <div className="flex-1 text-center relative z-10 pt-4 flex flex-col justify-between">
+                <div className="space-y-4">
+                  <div className="w-14 h-14 bg-zinc-50 border border-zinc-100 text-zinc-850 rounded-2xl flex items-center justify-center mb-4 mx-auto group-hover:scale-105 transition-transform duration-300">
+                    <BookOpen className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-xl font-display font-semibold text-zinc-900 leading-tight">{plan.name}</h3>
+                  <p className="text-zinc-500 text-xs leading-relaxed font-light">{plan.description}</p>
                 </div>
-                <CardTitle className="text-2xl font-bold text-gray-900">{plan.name}</CardTitle>
-                <CardDescription className="text-gray-500 mt-4 leading-relaxed">{plan.description}</CardDescription>
-              </CardHeader>
-              <CardFooter className="pt-0 pb-8 px-8 relative z-10">
-                <Button className="w-full bg-black text-white hover:bg-blue-600 rounded-xl h-12 font-bold transition-all">Select Path</Button>
-              </CardFooter>
-            </Card>
+                <div className="text-xs font-mono font-medium text-zinc-405 mt-6 bg-zinc-50/50 py-1.5 rounded-xl border border-zinc-100/50">
+                  {plan.duration} Days
+                </div>
+              </div>
+              <div className="pt-6 relative z-10 w-full mt-auto">
+                <Button className="w-full bg-zinc-900 text-white hover:bg-zinc-800 rounded-2xl h-11 font-semibold transition-all border-0 cursor-pointer text-xs">
+                  Select Path
+                </Button>
+              </div>
+            </div>
           ))}
         </div>
       </div>
@@ -4838,70 +4662,70 @@ function BibleReadingGate({ user, profile, onComplete }: { user: any; profile: a
   const currentPlan = READING_PLANS.find(p => p.id === selectedPlanId);
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-700">
-      <div className="flex flex-col md:flex-row items-center justify-between gap-6 px-4">
-        <div className="text-center md:text-left">
-          <Badge className="bg-blue-600 text-white border-0 px-4 py-1 mb-3 rounded-full font-bold tracking-widest text-[10px]">DAILY MANNA</Badge>
-          <h2 className="text-3xl font-black text-gray-900 tracking-tight">Day {profile?.readingPlanDay || 1}: {currentPlan?.name}</h2>
+    <div className="space-y-8 animate-in fade-in duration-750 max-w-4xl mx-auto">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-6 px-4">
+        <div className="text-center sm:text-left space-y-2">
+          <Badge className="bg-zinc-900 text-white border-0 px-3 py-1 rounded-full font-semibold font-mono tracking-wider text-[9px]">DAILY MANNA</Badge>
+          <h2 className="text-2xl md:text-3xl font-display font-semibold text-zinc-900 tracking-tight">Day {profile?.readingPlanDay || 1}: {currentPlan?.name}</h2>
         </div>
-        <Button variant="outline" size="sm" onClick={() => setSelectedPlanId(null)} className="text-gray-400 hover:text-red-500 font-bold border-gray-200 rounded-full px-6">
+        <Button variant="outline" size="sm" onClick={() => setSelectedPlanId(null)} className="text-zinc-500 hover:text-rose-500 hover:border-rose-100 p-5 rounded-2xl font-semibold border-zinc-200 text-xs cursor-pointer">
           Reset Path
         </Button>
       </div>
 
-      <Card className="overflow-hidden border-0 shadow-2xl rounded-[3rem] bg-white">
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-700 px-8 py-5 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-             <div className="w-3 h-3 bg-white rounded-full animate-ping"></div>
-             <span className="font-extrabold text-white tracking-[0.2em] uppercase text-[10px]">Sacred Scripture</span>
+      <Card className="overflow-hidden border border-zinc-200 shadow-xl shadow-zinc-950/5 rounded-3xl bg-white">
+        <div className="bg-zinc-900 px-6 py-4 flex items-center justify-between border-b border-zinc-800">
+          <div className="flex items-center space-x-2.5">
+             <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+             <span className="font-semibold text-zinc-300 tracking-[0.1em] uppercase text-[9px] font-mono">Sacred Scripture</span>
           </div>
-          <Badge variant="outline" className="bg-white/10 text-white border-white/20 font-bold px-4 py-1 backdrop-blur-sm rounded-full">World English Bible</Badge>
+          <Badge variant="outline" className="bg-white/5 text-zinc-400 border-zinc-750 font-medium px-3 py-0.5 rounded-full text-[10px] font-mono">World English Bible</Badge>
         </div>
-        <CardContent className="p-10 md:p-16 lg:p-24">
+        <CardContent className="p-8 md:p-16 lg:p-20 bg-[#FCFAF2]/60">
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-32 space-y-8">
-              <div className="w-16 h-16 border-4 border-blue-100 border-t-blue-600 rounded-full animate-spin"></div>
-              <p className="text-blue-500 font-black tracking-widest uppercase text-xs animate-pulse italic">Manifesting the Word...</p>
+            <div className="flex flex-col items-center justify-center py-24 space-y-6">
+              <div className="w-12 h-12 border-2 border-zinc-200 border-t-zinc-900 rounded-full animate-spin"></div>
+              <p className="text-zinc-500 font-mono tracking-wider uppercase text-[10px] animate-pulse">Retrieving Word...</p>
             </div>
           ) : readingData ? (
-            <div className="max-w-4xl mx-auto space-y-12">
-              <div className="text-center space-y-4">
-                <h3 className="text-5xl md:text-7xl font-serif font-black text-gray-900 tracking-tighter drop-shadow-sm">{readingData.reference}</h3>
-                <div className="w-32 h-2 bg-gradient-to-r from-blue-500 via-indigo-600 to-purple-500 mx-auto mt-8 rounded-full shadow-lg shadow-blue-100"></div>
+            <div className="max-w-3xl mx-auto space-y-10">
+              <div className="text-center space-y-2">
+                <h3 className="text-3xl md:text-5xl font-serif font-semibold text-zinc-900 tracking-tight">{readingData.reference}</h3>
+                <div className="w-16 h-1 bg-zinc-200 mx-auto mt-4 rounded-full"></div>
               </div>
-              <div className="space-y-10 text-3xl md:text-4xl text-gray-800 leading-[1.5] font-serif text-center selection:bg-blue-100">
+              <div className="space-y-8 text-xl md:text-2xl text-zinc-850 leading-relaxed font-serif text-center selection:bg-amber-100">
                 {readingData.text.split("\n").filter((line: string) => line.trim()).map((paragraph: string, idx: number) => (
-                   <p key={idx} className="italic text-slate-800">
+                   <p key={idx} className="italic text-zinc-800">
                      {paragraph.replace(/[0-9]+:[0-9]+/, "")}
                    </p>
                 ))}
               </div>
             </div>
           ) : (
-            <div className="text-center py-32">
-               <div className="w-20 h-20 bg-red-50 text-red-400 rounded-full flex items-center justify-center mx-auto mb-6">
-                 <X className="w-10 h-10" />
+            <div className="text-center py-20">
+               <div className="w-16 h-16 bg-rose-50 text-rose-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                 <X className="w-8 h-8" />
                </div>
-               <p className="text-gray-900 font-black text-xl mb-6 tracking-tight">The connection to the Word was interrupted.</p>
-               <Button className="bg-black text-white px-8 h-12 rounded-full font-bold" onClick={() => fetchReading(selectedPlanId!, profile?.readingPlanDay || 1)}>Restore Connection</Button>
+               <p className="text-zinc-900 font-semibold text-lg mb-4 tracking-tight">The connection to the Word was interrupted.</p>
+               <Button className="bg-zinc-900 hover:bg-zinc-800 text-white px-6 h-11 rounded-2xl font-semibold cursor-pointer text-xs" onClick={() => fetchReading(selectedPlanId!, profile?.readingPlanDay || 1)}>Restore Connection</Button>
             </div>
           )}
         </CardContent>
-        <CardFooter className="bg-gray-50/50 p-12 flex flex-col items-center space-y-8 border-t border-gray-100">
-          <div className="max-w-lg text-center space-y-2">
-            <p className="text-blue-600 font-black tracking-widest text-[10px] uppercase">Final Meditation</p>
-            <p className="text-base text-gray-600 font-serif italic">&quot;Every person should follow and obey God&apos;s word to come closer to Him everyday.&quot;</p>
+        <CardFooter className="bg-zinc-50/50 p-8 md:p-12 flex flex-col items-center space-y-6 border-t border-zinc-100">
+          <div className="max-w-md text-center space-y-1.5">
+            <p className="text-zinc-500 font-mono tracking-widest text-[9px] uppercase font-bold">Today&apos;s Meditation</p>
+            <p className="text-sm md:text-base text-zinc-650 font-serif italic">&quot;Every person should follow and obey God&apos;s word to come closer to Him everyday.&quot;</p>
           </div>
           <Button 
-            className="w-full max-w-md bg-blue-600 hover:bg-black text-white font-black h-20 rounded-[2rem] text-2xl shadow-[0_20px_50px_rgba(37,99,235,0.3)] hover:shadow-none transition-all transform hover:-translate-y-2 active:scale-95"
+            className="w-full max-w-sm bg-zinc-900 hover:bg-zinc-800 text-white font-semibold h-14 rounded-2xl text-base shadow-lg shadow-zinc-900/10 hover:shadow-none transition-all active:scale-[0.98] border-0 cursor-pointer"
             onClick={handleCompleteToday}
             disabled={isFinishing || loading || !readingData}
           >
-            {isFinishing ? "Sealing Progress..." : "CONCLUDE READING"}
+            {isFinishing ? "Completing Meditations..." : "CONCLUDE READING"}
           </Button>
-          <div className="flex items-center space-x-2 text-gray-400 font-bold tracking-tighter text-[11px] uppercase">
-             <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
-             <span>Feed unlocks upon completion</span>
+          <div className="flex items-center space-x-2 text-zinc-400 font-semibold tracking-wide text-[10px] font-mono">
+             <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></div>
+             <span>Home Feed unlocks upon sealing scripture</span>
           </div>
         </CardFooter>
       </Card>
