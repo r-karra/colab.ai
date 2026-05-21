@@ -90,6 +90,40 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 
+if (typeof window !== 'undefined') {
+  const wrapConsole = (method: 'log' | 'error' | 'warn' | 'info') => {
+    const original = console[method];
+    console[method] = function (...args) {
+      const safeArgs = args.map(arg => {
+        if (arg instanceof Error) {
+          return arg.stack || arg.message;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            JSON.stringify(arg);
+            return arg;
+          } catch (e) {
+            if ('message' in arg && typeof (arg as any).message === 'string') {
+              return `[Circular/Complex: ${(arg as any).message}]`;
+            }
+            if (arg.constructor && arg.constructor.name) {
+              return `[Circular/Complex Object: ${arg.constructor.name}]`;
+            }
+            return '[Circular/Complex Object]';
+          }
+        }
+        return arg;
+      });
+      original.apply(console, safeArgs);
+    };
+  };
+
+  wrapConsole('log');
+  wrapConsole('error');
+  wrapConsole('warn');
+  wrapConsole('info');
+}
+
 export default function AppShell() {
   const { user, loading, signIn, signOut } = useAuth();
   const [activeTab, setActiveTab] = useState("feed");
@@ -422,13 +456,17 @@ function FeedTab({ user }: any) {
       limit(10)
     );
 
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const proposalsData = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
-      setProposals(proposalsData);
-    });
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const proposalsData = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
+        setProposals(proposalsData);
+      },
+      (error) => handleFirestoreError(error, OperationType.LIST, "posts")
+    );
 
     return () => unsubscribe();
   }, []);
@@ -1814,13 +1852,17 @@ function ProjectsTab({ user }: any) {
       orderBy("createdAt", "desc"),
     );
 
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const proposalsData = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
-      setProposals(proposalsData);
-    });
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const proposalsData = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
+        setProposals(proposalsData);
+      },
+      (error) => handleFirestoreError(error, OperationType.LIST, "posts")
+    );
 
     return () => unsubscribe();
   }, []);

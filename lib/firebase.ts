@@ -6,6 +6,7 @@ import firebaseConfig from '../firebase-applet-config.json';
 const app = initializeApp(firebaseConfig);
 export const db = initializeFirestore(app, {
   experimentalForceLongPolling: true,
+  experimentalAutoDetectLongPolling: false,
 }, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 
@@ -28,7 +29,7 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
     userId: auth.currentUser?.uid,
   };
 
-  console.error('Firestore Error:', errInfo, error instanceof Error ? error.stack : error);
+  console.error('Firestore Error:', errInfo, error instanceof Error ? error.stack || error.message : String(error));
   
   // Throw a simpler error to avoid potential circularity in the error message itself
   throw new Error(`Firestore ${operationType} error at ${path || 'unknown'}: ${errorMessage}`);
@@ -44,4 +45,6 @@ async function testConnection() {
     }
   }
 }
-testConnection();
+if (typeof window !== 'undefined') {
+  testConnection();
+}
