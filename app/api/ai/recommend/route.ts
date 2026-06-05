@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
     Example: [{"title": "...", "summary": "...", "url": "..."}]`;
 
     const result = await ai.models.generateContent({
-      model: "gemini-3-flash-preview",
+      model: "gemini-3.5-flash",
       contents: prompt
     });
     const text = result.text;

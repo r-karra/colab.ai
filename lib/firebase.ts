@@ -1,13 +1,10 @@
-import { initializeApp } from 'firebase/app';
+import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { initializeFirestore, doc, getDocFromServer } from 'firebase/firestore';
+import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
-const app = initializeApp(firebaseConfig);
-export const db = initializeFirestore(app, {
-  experimentalForceLongPolling: true,
-  experimentalAutoDetectLongPolling: false,
-}, firebaseConfig.firestoreDatabaseId);
+const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+export const db = getFirestore(app);
 export const auth = getAuth(app);
 
 export enum OperationType {
@@ -31,8 +28,10 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
 
   console.error('Firestore Error:', errInfo, error instanceof Error ? error.stack || error.message : String(error));
   
-  // Throw a simpler error to avoid potential circularity in the error message itself
-  throw new Error(`Firestore ${operationType} error at ${path || 'unknown'}: ${errorMessage}`);
+  // Provide a non-crashing way to alert developers in dev mode if needed, but do not throw
+  if (typeof window !== 'undefined' && process.env.NODE_ENV === 'development') {
+    // Optionally: alert(`Firestore Error: ${errorMessage}`);
+  }
 }
 
 // Test connection

@@ -1,18 +1,11 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { FirebaseProvider } from '@/components/firebase-provider';
-import { Inter, Outfit } from 'next/font/google';
-
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { Inter } from 'next/font/google';
 
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-sans',
-});
-
-const outfit = Outfit({
-  subsets: ['latin'],
-  variable: '--font-display',
 });
 
 export const metadata: Metadata = {
@@ -26,12 +19,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${outfit.variable}`}>
+    <html lang="en" className={inter.variable}>
       <body className="antialiased font-sans flex flex-col min-h-screen bg-gray-50">
         <FirebaseProvider>
-          <TooltipProvider>
-            {children}
-          </TooltipProvider>
+          {children}
         </FirebaseProvider>
       </body>
     </html>
